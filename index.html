@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="دەنگی کوردی: پەنجەت لەسەر دوگمەکە ڕابگرە و قسە بکە. Dengê Kurdî: hold the button and speak Kurdish.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.trycloudflare.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>دەنگی کوردی · Dengê Kurdî</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main id="root">
+  <header class="head">
+    <button id="title" class="title" type="button">دەنگی کوردی</button>
+    <div id="subtitle" class="subtitle">Dengê Kurdî</div>
+  </header>
+
+  <nav id="chips" class="chips"></nav>
+
+  <section class="card">
+    <p id="status" class="status" aria-live="polite"></p>
+    <textarea id="transcript" class="transcript" rows="4" readonly spellcheck="false"></textarea>
+    <div id="review" class="review" hidden>
+      <button id="discard" class="btn ghost" type="button"></button>
+      <button id="send" class="btn primary" type="button"></button>
+    </div>
+  </section>
+
+  <section id="micarea" class="micarea">
+    <button id="mic" class="mic off" type="button" aria-label="Record">
+      <span class="ring" aria-hidden="true"></span>
+      <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>
+        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round"/>
+      </svg>
+      <span class="spin" aria-hidden="true"></span>
+    </button>
+    <div id="timer" class="timer"></div>
+    <button id="allow" class="btn primary allow" type="button" hidden></button>
+    <p id="keyhint" class="keyhint"></p>
+  </section>
+
+  <button id="tryonly" class="tryonly" type="button" hidden></button>
+  <footer class="foot">
+    <button id="footer" class="footer" type="button"></button>
+    <div id="details" class="details" hidden></div>
+  </footer>
+</main>
+
+<dialog id="dlg-consent" class="dlg">
+  <h2><bdi dir="rtl">ڕەزامەندی</bdi> · <bdi dir="ltr">Destûr · Consent</bdi></h2>
+  <div id="consent-text" class="consent"></div>
+  <div class="row stack">
+    <button id="consent-no" class="btn ghost" type="button"><bdi dir="rtl">نا، تەنها تاقیکردنەوە</bdi> · <bdi dir="ltr">Na · No</bdi></button>
+    <button id="consent-yes" class="btn primary" type="button"><bdi dir="rtl">ڕازیم</bdi> · <bdi dir="ltr">Ez razî me · I agree</bdi></button>
+  </div>
+</dialog>
+
+<dialog id="dlg-dialect" class="dlg">
+  <h2><bdi dir="rtl">بە کام شێوەزار قسە دەکەیت؟</bdi> · <bdi dir="ltr">Tu bi kîjan zaravayî diaxivî?</bdi></h2>
+  <div id="dialect-list" class="list"></div>
+</dialog>
+
+<dialog id="dlg-about" class="dlg">
+  <h2><bdi dir="rtl">دەربارەی تۆ (ئارەزوومەندانە)</bdi> · <bdi dir="ltr">Derbarê te (ne mecbûrî)</bdi></h2>
+  <h3><bdi dir="rtl">تەمەن</bdi> · <bdi dir="ltr">Temen</bdi></h3>
+  <div id="ages" class="choices"></div>
+  <h3><bdi dir="rtl">ڕەگەز</bdi> · <bdi dir="ltr">Zayend</bdi></h3>
+  <div id="genders" class="choices"></div>
+  <div class="row">
+    <button id="about-skip" class="btn ghost" type="button"><bdi dir="rtl">تێپەڕاندن</bdi> · <bdi dir="ltr">Derbas be</bdi></button>
+    <button id="about-done" class="btn primary" type="button"><bdi dir="rtl">تەواو</bdi> · <bdi dir="ltr">Temam</bdi></button>
+  </div>
+</dialog>
+
+<dialog id="dlg-info" class="dlg">
+  <h2>دەنگی کوردی · Dengê Kurdî</h2>
+  <pre id="info-text" class="info"></pre>
+  <div class="row wrap">
+    <button id="info-copy" class="btn ghost" type="button"><bdi dir="rtl">کۆپیکردنی ID</bdi> · <bdi dir="ltr">ID kopî bike</bdi></button>
+    <button id="info-consent" class="btn ghost" type="button"><bdi dir="rtl">ڕەزامەندی</bdi> · <bdi dir="ltr">Destûr</bdi></button>
+    <button id="info-close" class="btn primary" type="button"><bdi dir="rtl">داخستن</bdi> · <bdi dir="ltr">Bigire</bdi></button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript><p class="noscript">JavaScript is needed · JavaScript پێویستە</p></noscript>
+</body>
+</html>
