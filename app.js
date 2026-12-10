@@ -18,6 +18,8 @@
   const W = {
     title: ["دەنگی کوردی", "Dengê Kurdî"],
     waking: ["سێرڤەرەکە ئامادە دەکرێت… تکایە چاوەڕێ بکە", "Server tê amadekirin… ji kerema xwe li bendê be"],
+    stopped: ["سێرڤەرەکە ئێستا ڕاوەستاوە. کاتێک دەگەڕێتەوە، ئەم پەڕەیە خۆی ئامادە دەبێت",
+              "Server niha sekiniye. Dema ku vegere, ev rûpel bi xwe amade dibe"],
     serverDown: ["سێرڤەرەکە وەڵام ناداتەوە: ", "Server bersiv nade: "],
     pickDialect: ["سەرەتا شێوەزارەکەت هەڵبژێرە", "Pêşî zaravayê xwe hilbijêre"],
     hold: ["پەنجەت لەسەر دوگمەکە ڕابگرە و قسە بکە", "Tiliya xwe li ser bişkokê bihêle û biaxive"],
@@ -338,9 +340,11 @@
       const r = await fetch(url, Object.assign({}, opts, { signal: ctl.signal, cache: "no-store" }));
       let data = null;
       try { data = await r.json(); } catch (e) { /* not JSON */ }
+      if (!r.ok && r.status >= 502 && path !== "api/health") checkSoon(1000);   // is the server still there?
       return { ok: r.ok, status: r.status, data, error: data && data.error ? String(data.error) : r.ok ? null : `HTTP ${r.status}` };
     } catch (e) {
       if (navigator.onLine !== false) loadConfig(false);           // the server may have a new address
+      if (path !== "api/health") checkSoon(1000);
       return { ok: false, status: 0, data: null,
                error: navigator.onLine === false ? "offline" : e && e.name === "AbortError" ? "timeout" : "network" };
     } finally {
@@ -638,7 +642,7 @@
     let mode, hint;
     if (state === "rec") { mode = "rec"; hint = t("speaking"); }
     else if (state === "busy") { mode = "busy"; hint = t("working"); }
-    else if (!serverReady) { mode = "off"; hint = serverErr ? t("serverDown") + serverErr : t("waking"); }
+    else if (!serverReady) { mode = "off"; hint = serverErr ? t("serverDown") + serverErr : longDown() ? t("stopped") : t("waking"); }
     else if (!lang) { mode = "off"; hint = t("pickDialect"); }
     else if (mic.state === "unsupported") { mode = "off"; hint = t("noMic"); }
     else if (mic.state === "denied") { mode = "off"; hint = t("micDenied"); }
@@ -678,23 +682,34 @@
     toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2800);
   }
 
+  // The server (our laptop) is checked every minute while it answers, so a power or internet cut there is noticed;
+  // every 3 s while it is starting; and every 15 s once it has been away for 45 s ("stopped now"). It comes back by
+  // itself: no reload needed.
+  let healthTimer = null, downSince = 0;
+  function checkSoon(ms) { clearTimeout(healthTimer); healthTimer = setTimeout(health, ms); }
+  const longDown = () => !serverReady && downSince > 0 && Date.now() - downSince > 45000;
   async function health() {
+    clearTimeout(healthTimer);
     if (!serverReady) await loadConfig(false);
     const r = await api("api/health", {}, 15000);
     if (r.ok && r.data && r.data.ready) {
+      const was = serverReady;
       serverReady = true;
       serverInfo = r.data;
       serverErr = null;
+      downSince = 0;
       refresh();
-      flush();
+      if (!was) flush();
+      checkSoon(60000);
       return;
     }
     serverReady = false;
-    // a sleeping or starting server (no answer, 502, 503, 504) is "waking up"; our own error message is shown
-    const waking = !r.ok && [0, 502, 503, 504].includes(r.status);
-    serverErr = r.ok && r.data && r.data.error ? r.data.error : r.ok || waking ? null : r.error;
+    if (!downSince) downSince = Date.now();
+    // no answer or a gateway error (5xx) is "starting / away"; our own error message is shown as it is
+    const away = !r.ok && (r.status === 0 || r.status >= 502);
+    serverErr = r.ok && r.data && r.data.error ? r.data.error : r.ok || away ? null : r.error;
     refresh();
-    setTimeout(health, serverErr ? 10000 : 3000);
+    checkSoon(serverErr ? 10000 : longDown() ? 15000 : 3000);
   }
 
   // ---------------------------------------------------------------- start
