@@ -1,4 +1,0 @@
-/* The page shown after the collection ended (14 Dec 2026). Uses the colours of style.css. */
-.closed { gap: 18px; justify-content: center; text-align: center; padding: 22px 18px; }
-.closed p { margin: 0; color: var(--dim); font-size: 16px; }
-.closed p.big { color: var(--text); font-size: 21px; line-height: 1.6; }
